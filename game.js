@@ -2,16 +2,14 @@ const byId = id => document.getElementById(id);
 const magicWord = 'friendship';
 const screens = ['intro', 'lab', 'mix', 'success'];
 const ingredients = [
-  {name:'SNOW', translation:'снег', x:2.6, y:1},
-  {name:'LIGHT', translation:'свет', x:50.7, y:1},
-  {name:'JOY', translation:'радость', x:98, y:1},
-  {name:'KINDNESS', translation:'доброта', x:25, y:97},
-  {name:'MAGIC', translation:'волшебство', x:73.5, y:97}
+  {name:'SNOW', x:2.6, y:1},
+  {name:'LIGHT', x:50.7, y:1},
+  {name:'JOY', x:98, y:1},
+  {name:'KINDNESS', x:25, y:97},
+  {name:'MAGIC', x:73.5, y:97}
 ];
 const revealed = new Set();
 const poured = new Set();
-const note = byId('note');
-const noteSound = byId('note-sound');
 const pot = byId('pot');
 const ingredientSound = byId('ingredient-sound');
 const failedSound = byId('cauldron-failed');
@@ -26,7 +24,6 @@ let effectsGain;
 let cauldronBuffer;
 let cauldronSource;
 let musicEnabled = true;
-let voicePlaying = false;
 let finalMusic = false;
 let finaleTrackActive = false;
 let sceneMusic = introMusic;
@@ -68,7 +65,7 @@ function makeJar(index, mixing) {
   const jar = document.createElement('button');
   jar.type = 'button';
   jar.className = 'jar';
-  jar.setAttribute('aria-label', mixing ? 'Добавить ' + item.name : 'Открыть баночку ' + (index + 1));
+  jar.setAttribute('aria-label', mixing ? 'Add ' + item.name : 'Reveal jar ' + (index + 1));
   const art = document.createElement('span');
   art.className = 'jar-art';
   art.style.setProperty('--x', item.x + '%');
@@ -91,8 +88,8 @@ function makeJar(index, mixing) {
       if (revealed.has(index)) return;
       revealed.add(index);
       jar.classList.add('revealed');
-      jar.setAttribute('aria-label', item.name + ' — ' + item.translation);
-      byId('lab-count').textContent = item.name + ' — ' + item.translation + ' · Найдено ' + revealed.size + ' из 5';
+      jar.setAttribute('aria-label', item.name);
+      byId('lab-count').textContent = item.name + ' · Found ' + revealed.size + ' of 5';
       byId('next').disabled = revealed.size !== 5;
     });
   }
@@ -129,17 +126,17 @@ function scheduleMusic() {
 }
 
 function updateSoundLevels() {
-  introMusic.volume = voicePlaying ? .09 : .31;
+  introMusic.volume = .31;
   labMusic.volume = .32;
   machineStart.volume = .62;
   failedSound.volume = .65;
   finaleTrack.volume = machineStart.paused ? .55 : .17;
-  [introMusic, labMusic, machineStart, finaleTrack, ingredientSound, failedSound, noteSound].forEach(track => {
+  [introMusic, labMusic, machineStart, finaleTrack, ingredientSound, failedSound].forEach(track => {
     track.muted = !musicEnabled;
   });
   if (!audio) return;
   const time = audio.currentTime;
-  musicGain.gain.setTargetAtTime(musicEnabled && !finaleTrackActive && !cauldronSource && (!sceneMusic || sceneMusic.paused) ? (voicePlaying ? .16 : .64) : 0, time, .1);
+  musicGain.gain.setTargetAtTime(musicEnabled && !finaleTrackActive && !cauldronSource && (!sceneMusic || sceneMusic.paused) ? .64 : 0, time, .1);
   effectsGain.gain.setTargetAtTime(musicEnabled ? .75 : 0, time, .04);
 }
 
@@ -279,15 +276,15 @@ function pour(index) {
   jar.disabled = true;
   jar.draggable = false;
   jar.classList.add('poured');
-  byId('mix-status').textContent = 'Добавлено ' + poured.size + ' из ' + ingredients.length;
+  byId('mix-status').textContent = 'Added ' + poured.size + ' of ' + ingredients.length;
   if (poured.size === ingredients.length) {
     const currentRound = round;
     pot.classList.add('grumble');
     playFailedSound();
-    byId('mix-status').textContent = 'Кррр… Бульк… Котелок ворчит!';
+    byId('mix-status').textContent = 'Rumble… Bubble…';
     window.setTimeout(() => {
       if (currentRound !== round) return;
-      byId('mix-status').textContent = 'Все баночки в котелке. Чего-то не хватает…';
+      byId('mix-status').textContent = "All the components are in the cauldron… but the machine doesn't work!";
       byId('spell').hidden = false;
       letterFields[0].focus();
     }, 700);
@@ -325,8 +322,8 @@ function reset() {
   byId('snow').replaceChildren();
   byId('lab-jars').replaceChildren(...ingredients.map((_, index) => makeJar(index, false)));
   byId('mix-jars').replaceChildren(...ingredients.map((_, index) => makeJar(index, true)));
-  byId('lab-count').textContent = 'Найдено 0 из 5';
-  byId('mix-status').textContent = 'Добавлено 0 из ' + ingredients.length;
+  byId('lab-count').textContent = 'Found 0 of 5';
+  byId('mix-status').textContent = 'Added 0 of ' + ingredients.length;
   byId('next').disabled = true;
   pot.classList.remove('grumble');
   byId('spell').hidden = true;
@@ -334,8 +331,6 @@ function reset() {
   byId('feedback').textContent = '';
 }
 
-byId('close-note').addEventListener('click', () => note.close());
-byId('start').addEventListener('click', () => { note.close(); go('lab'); });
 byId('next').addEventListener('click', () => {
   startSound();
   go('mix');
@@ -360,7 +355,7 @@ const letterFields = Array.from(magicWord, (_, index) => {
   field.autocapitalize = 'none';
   field.spellcheck = false;
   field.maxLength = 1;
-  field.setAttribute('aria-label', 'Буква ' + (index + 1));
+  field.setAttribute('aria-label', 'Letter ' + (index + 1));
   field.addEventListener('focus', () => field.select());
   field.addEventListener('input', () => {
     field.value = field.value.toLowerCase().replace(/[^a-z]/g, '');
@@ -392,12 +387,12 @@ byId('spell').addEventListener('submit', event => {
   event.preventDefault();
   const empty = letterFields.find(field => !field.value);
   if (empty) {
-    byId('feedback').textContent = 'Заполните все квадратики.';
+    byId('feedback').textContent = 'Fill in all the squares.';
     empty.focus();
     return;
   }
   if (letterFields.map(field => field.value).join('') !== magicWord) {
-    byId('feedback').textContent = 'Котелок всё ещё молчит. Попробуйте ещё раз!';
+    byId('feedback').textContent = "The machine still doesn't work. Try again!";
     letterFields[0].focus();
     return;
   }
@@ -409,121 +404,25 @@ byId('restart').addEventListener('click', () => { reset(); go('intro'); });
 
 reset();
 
-const introLine = byId('intro-line');
-const listen = byId('listen');
-const line = introLine.textContent.trim();
-const narration = byId('intro-audio');
-const wordPieces = line.match(/\S+\s*/g);
-// Word starts in govorusha-voice.m4a, in display order. «Учёный-эльф» is one displayed word.
-const wordStarts = [
-  1.84, 3.08, 3.86, 4.54, 5.14, 5.92, 6.68,
-  8.26, 8.70, 9.34, 10.66, 10.70, 11.16, 12.00, 13.46, 14.16, 14.44, 15.52
-];
-const animatedLine = document.createElement('span');
-const layoutLine = document.createElement('span');
-layoutLine.className = 'line-space';
-layoutLine.setAttribute('aria-hidden', 'true');
-layoutLine.textContent = line;
-animatedLine.setAttribute('aria-hidden', 'true');
-introLine.setAttribute('aria-label', line);
-
-const wordSpans = wordPieces.map(piece => {
-  const span = document.createElement('span');
-  span.className = 'intro-word';
-  span.textContent = piece;
-  animatedLine.append(span);
-  return span;
-});
-introLine.replaceChildren(layoutLine, animatedLine);
-let playbackRun = 0;
-let wordFrame = 0;
-let visibleWords = wordSpans.length;
-const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-function showWords(count) {
-  if (visibleWords === count) return;
-  visibleWords = count;
-  wordSpans.forEach((word, index) => word.classList.toggle('word-pending', index >= count));
-}
-
-function updateWords() {
-  const time = narration.currentTime;
-  const nextWord = wordStarts.findIndex(start => start > time);
-  showWords(nextWord < 0 ? wordSpans.length : nextWord);
-}
-
-function animateWords() {
-  if (narration.paused || reducedMotion.matches) return;
-  updateWords();
-  wordFrame = window.requestAnimationFrame(animateWords);
-}
-
-function stopLine() {
-  voicePlaying = false;
-  updateSoundLevels();
-  playbackRun++;
-  window.cancelAnimationFrame(wordFrame);
-  narration.pause();
-  showWords(wordSpans.length);
-  listen.textContent = '▶ Послушать';
-  listen.setAttribute('aria-pressed', 'false');
-}
-
-narration.addEventListener('playing', () => {
-  window.cancelAnimationFrame(wordFrame);
-  animateWords();
-});
-narration.addEventListener('ended', stopLine);
-narration.addEventListener('error', stopLine);
-
-listen.addEventListener('click', async () => {
-  if (listen.getAttribute('aria-pressed') === 'true') {
-    stopLine();
-    return;
-  }
-  const run = ++playbackRun;
-  voicePlaying = true;
-  updateSoundLevels();
-  listen.textContent = '■ Остановить';
-  listen.setAttribute('aria-pressed', 'true');
-  if (!reducedMotion.matches) showWords(0);
-
-  try {
-    narration.currentTime = 0;
-    await narration.play();
-  } catch {
-    if (run === playbackRun) stopLine();
-  }
-});
-
 const discover = byId('discover');
 const introBubble = byId('intro-bubble');
-const openNote = byId('open-note');
-
-openNote.addEventListener('click', () => {
-  stopLine();
-  note.showModal();
-  if (!musicEnabled) return;
-  noteSound.volume = .7;
-  noteSound.currentTime = 0;
-  noteSound.play().catch(() => {});
-});
+const start = byId('start');
 
 function setStoryVisible(visible) {
   byId('intro').classList.toggle('splash', !visible);
   discover.hidden = visible;
   introBubble.hidden = !visible;
-  openNote.hidden = !visible;
+  start.hidden = !visible;
 }
 
 discover.addEventListener('click', () => {
   startSound();
   setStoryVisible(true);
-  listen.focus({preventScroll:true});
-  listen.click();
+  start.focus({preventScroll:true});
 });
+start.addEventListener('click', () => go('lab'));
 byId('restart').addEventListener('click', () => {
-  stopLine();
   stopFinaleTrack();
   setStoryVisible(false);
+  discover.focus({preventScroll:true});
 });

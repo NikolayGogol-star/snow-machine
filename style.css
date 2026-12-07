@@ -132,7 +132,7 @@ body:has(#intro:not([hidden])) main{max-width:none;padding:0}
   .hero-copy{display:flex;flex-direction:column;align-items:flex-start}
   .hero-copy blockquote{order:-1;align-self:stretch;margin:12px 0 15px}
   .hero-copy blockquote::before{right:19%;top:auto;bottom:calc(100% - 1px);width:30px;height:23px;clip-path:polygon(0 100%,74% 0,100% 100%)}
-  .hero-copy #open-note{margin-top:15px}
+  .hero-copy #start{margin-top:15px}
 }
 
 .visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -151,7 +151,7 @@ body:has(#intro:not([hidden])) .top{display:none}
   .hero:not(.splash){padding-top:max(210px,40svh)}
   .hero:not(.splash) .hero-copy{margin-top:0}
 
-  .hero-copy #open-note{margin-top:0}
+  .hero-copy #start{margin-top:0}
 }
 
 /* The sprite and its contact shadow share a floor position. */
@@ -317,3 +317,7 @@ body:not(:has(#intro:not([hidden]),#success:not([hidden]))) .top{padding-right:6
 
 .finale-credit{font-size:.75rem;margin:12px 0 0;color:#eee3fc}
 .finale-credit a{color:inherit;text-underline-offset:3px}
+
+#intro-line{display:block;font-size:clamp(1.05rem,1.8vw,1.8rem)}
+#intro-line p+p{margin-top:.4em}
+.finale-copy h1{font-size:clamp(1.9rem,4vw,4rem)}
