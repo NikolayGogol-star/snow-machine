@@ -15,6 +15,7 @@ const ingredientSound = byId('ingredient-sound');
 const failedSound = byId('cauldron-failed');
 const finaleTrack = byId('finale-track');
 const introMusic = byId('intro-music');
+const introVoice = byId('intro-voice');
 const labMusic = byId('lab-music');
 const machineStart = byId('machine-start');
 let dragIndex = null;
@@ -126,7 +127,7 @@ function scheduleMusic() {
 }
 
 function updateSoundLevels() {
-  introMusic.volume = .31;
+  introMusic.volume = introVoice.paused ? .31 : .09;
   labMusic.volume = .32;
   machineStart.volume = .62;
   failedSound.volume = .65;
@@ -408,6 +409,68 @@ const discover = byId('discover');
 const introBubble = byId('intro-bubble');
 const start = byId('start');
 
+const listen = byId('listen');
+const wordStarts = [
+  1.44, 1.60, 1.86, 2.24, 2.62,
+  4.10, 4.30, 4.42, 4.68, 5.64, 6.46, 6.64, 7.40, 8.12,
+  10.48, 10.84, 11.22, 11.66, 12.22, 12.70, 13.08,
+  14.88, 15.48, 16.04, 16.22, 16.56, 17.50, 17.90, 18.06, 18.40, 18.82,
+  20.08, 20.60, 20.98, 21.46, 22.24, 22.64, 23.04, 23.28
+];
+const introWords = Array.from(byId('intro-line').querySelectorAll('p')).flatMap(paragraph => {
+  const words = paragraph.textContent.match(/\S+\s*/g).map(text => {
+    const word = document.createElement('span');
+    word.className = 'intro-word';
+    word.textContent = text;
+    return word;
+  });
+  paragraph.replaceChildren(...words);
+  return words;
+});
+const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+let voiceFrame;
+
+function showIntroWords(time) {
+  introWords.forEach((word, index) => {
+    word.classList.toggle('word-pending', !motion.matches && wordStarts[index] > time);
+  });
+}
+
+function updateIntroWords() {
+  showIntroWords(introVoice.currentTime);
+  if (!introVoice.paused) voiceFrame = window.requestAnimationFrame(updateIntroWords);
+}
+
+function stopIntroVoice() {
+  introVoice.pause();
+  window.cancelAnimationFrame(voiceFrame);
+  showIntroWords(Infinity);
+  listen.textContent = 'Play narration';
+  listen.setAttribute('aria-pressed', 'false');
+  updateSoundLevels();
+}
+
+function playIntroVoice() {
+  introVoice.currentTime = 0;
+  showIntroWords(0);
+  listen.textContent = 'Stop narration';
+  listen.setAttribute('aria-pressed', 'true');
+  introVoice.play().catch(() => {
+    if (introVoice.paused) stopIntroVoice();
+  });
+}
+
+introVoice.addEventListener('playing', () => {
+  updateSoundLevels();
+  window.cancelAnimationFrame(voiceFrame);
+  updateIntroWords();
+});
+introVoice.addEventListener('ended', stopIntroVoice);
+listen.addEventListener('click', () => {
+  if (introVoice.paused) playIntroVoice();
+  else stopIntroVoice();
+});
+
 function setStoryVisible(visible) {
   byId('intro').classList.toggle('splash', !visible);
   discover.hidden = visible;
@@ -418,9 +481,13 @@ function setStoryVisible(visible) {
 discover.addEventListener('click', () => {
   startSound();
   setStoryVisible(true);
+  playIntroVoice();
   start.focus({preventScroll:true});
 });
-start.addEventListener('click', () => go('lab'));
+start.addEventListener('click', () => {
+  stopIntroVoice();
+  go('lab');
+});
 byId('restart').addEventListener('click', () => {
   stopFinaleTrack();
   setStoryVisible(false);

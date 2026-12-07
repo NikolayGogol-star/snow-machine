@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#100d26">
 <title>The Snow Machine</title>
 <link rel="stylesheet" href="style.css?v=24">
-<script src="game.js?v=24" defer></script>
+<script src="game.js?v=25" defer></script>
 </head>
 <body>
 <header class="top"><span class="brand"><b aria-hidden="true">❄</b> Secret Snow Laboratory</span><div class="steps" aria-label="Quest stages"><span aria-current="step">01 <i>Alert</i></span><span>02 <i>Components</i></span><span>03 <i>Restart</i></span></div></header>
@@ -18,8 +18,9 @@
     <h1 class="visually-hidden" tabindex="-1">The Snow Machine</h1>
     <button class="primary" id="discover">Find out what happened <span aria-hidden="true">→</span></button>
     <audio id="intro-music" src="intro-music.mp3" preload="auto" loop></audio>
+    <audio id="intro-voice" src="govorusha-english.mp3" preload="auto"></audio>
     <blockquote id="intro-bubble" hidden>
-      <b>Govorusha</b>
+      <div class="speaker"><b>Govorusha</b><button type="button" class="listen" id="listen" aria-pressed="false">Play narration</button></div>
       <div id="intro-line">
         <p>The Snow Machine is broken!</p>
         <p>There are no snowflakes and the elf-scientist has disappeared!</p>
