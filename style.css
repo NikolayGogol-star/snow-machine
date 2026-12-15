@@ -364,3 +364,27 @@ body:not(:has(#intro:not([hidden]),#success:not([hidden]))) .top{padding-right:6
     height:min(46svh,57vw);
   }
 }
+
+.finale-guests{
+  position:absolute;
+  z-index:-2;
+  right:1%;
+  bottom:9%;
+  width:min(35vw,64svh,575px);
+  height:min(64svh,62vw);
+  object-fit:contain;
+  object-position:right bottom;
+  filter:drop-shadow(0 10px 12px #100d268c);
+}
+.finale-mascot{
+  right:25%;
+  bottom:10%;
+  width:min(24vw,40svh,370px);
+}
+.finale-copy{max-width:min(47vw,640px)}
+.finale-copy .secondary{margin-right:5px}
+@media(max-width:680px){
+  .finale-guests{right:1%;top:24svh;bottom:auto;width:57vw;height:37svh}
+  .finale-mascot{right:48%;top:33svh;bottom:auto;width:min(44vw,28svh)}
+  .finale-copy{max-width:100%}
+}

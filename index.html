@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#100d26">
 <title>The Snow Machine</title>
-<link rel="stylesheet" href="style.css?v=27">
-<script src="game.js?v=25" defer></script>
+<link rel="stylesheet" href="style.css?v=28">
+<script src="game.js?v=28" defer></script>
 </head>
 <body>
 <header class="top"><span class="brand"><b aria-hidden="true">❄</b> Secret Snow Laboratory</span><div class="steps" aria-label="Quest stages"><span aria-current="step">01 <i>Alert</i></span><span>02 <i>Components</i></span><span>03 <i>Restart</i></span></div></header>
@@ -62,11 +62,14 @@
   <audio id="machine-start" src="machine-start.mp3" preload="auto"></audio>
   <audio id="finale-track" src="first-snow.mp3" preload="auto"></audio>
   <img class="finale-art" src="machine-repaired.jpg" alt="The working Snow Machine sends out a stream of ice crystals">
+  <audio id="finale-voice" src="govorusha-finale.m4a" preload="auto"></audio>
+  <img class="finale-guests" src="santa-elves-happy.png" alt="Santa Claus and two elves celebrate together">
   <img class="finale-mascot" src="govorusha-happy.png" alt="Govorusha spreads his wings in delight">
   <div class="finale-copy">
     <h1 tabindex="-1">Hurray! The snow machine is working now!</h1>
     <p class="finale-line">Look! It's snowing! So beautiful and white! Everybody's happy!</p>
     <p class="finale-line">Thank you, junior scientists! Your surprise is under the Christmas tree! Happy New Year and Merry Christmas!</p>
+    <button id="finale-listen" type="button" class="secondary" aria-pressed="false">Play narration</button>
     <button id="restart" class="secondary">Play again</button>
     <p class="finale-credit"><a href="https://ikson.com/music" target="_blank" rel="noopener">First Snow — TELL YOUR STORY music by Ikson™</a></p>
   </div>

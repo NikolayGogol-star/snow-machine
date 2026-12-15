@@ -14,6 +14,8 @@ const pot = byId('pot');
 const ingredientSound = byId('ingredient-sound');
 const failedSound = byId('cauldron-failed');
 const finaleTrack = byId('finale-track');
+const finaleVoice = byId('finale-voice');
+const finaleListen = byId('finale-listen');
 const introMusic = byId('intro-music');
 const introVoice = byId('intro-voice');
 const labMusic = byId('lab-music');
@@ -129,15 +131,15 @@ function scheduleMusic() {
 function updateSoundLevels() {
   introMusic.volume = introVoice.paused ? .31 : .09;
   labMusic.volume = .32;
-  machineStart.volume = .62;
+  machineStart.volume = finaleVoice.paused ? .62 : .16;
   failedSound.volume = .65;
-  finaleTrack.volume = machineStart.paused ? .55 : .17;
+  finaleTrack.volume = !finaleVoice.paused ? .10 : machineStart.paused ? .55 : .17;
   [introMusic, labMusic, machineStart, finaleTrack, ingredientSound, failedSound].forEach(track => {
     track.muted = !musicEnabled;
   });
   if (!audio) return;
   const time = audio.currentTime;
-  musicGain.gain.setTargetAtTime(musicEnabled && !finaleTrackActive && !cauldronSource && (!sceneMusic || sceneMusic.paused) ? .64 : 0, time, .1);
+  musicGain.gain.setTargetAtTime(musicEnabled && !finaleTrackActive && !cauldronSource && (!sceneMusic || sceneMusic.paused) ? (finaleVoice.paused ? .64 : .14) : 0, time, .1);
   effectsGain.gain.setTargetAtTime(musicEnabled ? .75 : 0, time, .04);
 }
 
@@ -238,6 +240,27 @@ function celebrationChime() {
     sound(effectsGain, pitch, pitch, audio.currentTime + index * .12, .65, .085);
   });
 }
+
+function stopFinaleVoice() {
+  finaleVoice.pause();
+  finaleListen.textContent = 'Play narration';
+  finaleListen.setAttribute('aria-pressed', 'false');
+  updateSoundLevels();
+}
+
+function playFinaleVoice() {
+  finaleVoice.currentTime = 0;
+  finaleListen.textContent = 'Stop narration';
+  finaleListen.setAttribute('aria-pressed', 'true');
+  finaleVoice.play().catch(stopFinaleVoice);
+}
+
+finaleVoice.addEventListener('playing', updateSoundLevels);
+finaleVoice.addEventListener('ended', stopFinaleVoice);
+finaleListen.addEventListener('click', () => {
+  if (finaleVoice.paused) playFinaleVoice();
+  else stopFinaleVoice();
+});
 
 function stopFinaleTrack() {
   finaleTrackActive = false;
@@ -398,6 +421,7 @@ byId('spell').addEventListener('submit', event => {
     return;
   }
   go('success');
+  playFinaleVoice();
   playFinaleTrack();
   makeSnow();
 });
@@ -489,6 +513,7 @@ start.addEventListener('click', () => {
   go('lab');
 });
 byId('restart').addEventListener('click', () => {
+  stopFinaleVoice();
   stopFinaleTrack();
   setStoryVisible(false);
   discover.focus({preventScroll:true});
