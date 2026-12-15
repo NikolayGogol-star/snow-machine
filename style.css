@@ -321,3 +321,45 @@ body:not(:has(#intro:not([hidden]),#success:not([hidden]))) .top{padding-right:6
 #intro-line{display:block;font-size:clamp(1.05rem,1.8vw,1.8rem)}
 #intro-line p+p{margin-top:.4em}
 .finale-copy h1{font-size:clamp(1.9rem,4vw,4rem)}
+
+.santa-stage{
+  position:absolute;
+  z-index:-1;
+  left:2%;
+  bottom:8%;
+  height:min(66svh,51vw);
+  aspect-ratio:2 / 3;
+}
+.santa-stage::before{
+  content:"";
+  position:absolute;
+  inset:auto 14% 0;
+  height:5%;
+  background:radial-gradient(ellipse,#080614e0,transparent 71%);
+}
+.hero-art .santa-stage img{
+  position:relative;
+  width:100%;
+  height:100%;
+  aspect-ratio:auto;
+  object-fit:contain;
+}
+.hero.splash .santa-stage{
+  left:auto;
+  right:4%;
+  bottom:13%;
+  height:min(78svh,56vw);
+}
+@media(max-width:780px){
+  .hero.splash .santa-stage{
+    left:1%;
+    right:auto;
+    bottom:21%;
+    height:min(54svh,67vw);
+  }
+  .hero:not(.splash) .santa-stage{
+    left:3%;
+    bottom:2%;
+    height:min(46svh,57vw);
+  }
+}
