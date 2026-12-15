@@ -181,7 +181,7 @@ body:has(#intro:not([hidden])) .top{display:none}
   object-fit:contain;
   filter:drop-shadow(0 4px 4px #120c22a0);
 }
-.hero.splash .mascot-stage{left:auto;right:8%;bottom:13%;width:min(55vw,72svh)}
+.hero.splash .mascot-stage{left:auto;right:13%;bottom:13%;width:min(55vw,72svh)}
 @media(max-width:780px){
   .hero.splash .mascot-stage{right:2%;bottom:21%;width:min(76vw,52svh)}
   .hero-art img:first-child{object-position:73% bottom}
@@ -326,9 +326,9 @@ body:not(:has(#intro:not([hidden]),#success:not([hidden]))) .top{padding-right:6
 .santa-stage{
   position:absolute;
   z-index:0;
-  left:2%;
-  bottom:8%;
-  height:min(66svh,51vw);
+  left:1%;
+  bottom:11%;
+  height:min(78svh,49vw);
   aspect-ratio:2 / 3;
 }
 .santa-stage::before{
@@ -347,21 +347,21 @@ body:not(:has(#intro:not([hidden]),#success:not([hidden]))) .top{padding-right:6
 }
 .hero.splash .santa-stage{
   left:auto;
-  right:1%;
-  bottom:13%;
-  height:min(78svh,56vw);
+  right:0;
+  bottom:16%;
+  height:min(82svh,59vw);
 }
 @media(max-width:780px){
   .hero.splash .santa-stage{
     left:1%;
     right:auto;
-    bottom:21%;
-    height:min(54svh,67vw);
+    bottom:24%;
+    height:min(60svh,76vw);
   }
   .hero:not(.splash) .santa-stage{
     left:3%;
-    bottom:2%;
-    height:min(46svh,57vw);
+    bottom:5%;
+    height:min(53svh,65vw);
   }
 }
 
@@ -375,6 +375,7 @@ body:not(:has(#intro:not([hidden]),#success:not([hidden]))) .top{padding-right:6
   object-fit:contain;
   object-position:right bottom;
   filter:drop-shadow(0 10px 12px #100d268c);
+  animation:celebrate 2.5s ease-in-out .16s infinite;
 }
 .finale-mascot{
   right:25%;
