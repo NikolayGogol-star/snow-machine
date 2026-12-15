@@ -322,9 +322,10 @@ body:not(:has(#intro:not([hidden]),#success:not([hidden]))) .top{padding-right:6
 #intro-line p+p{margin-top:.4em}
 .finale-copy h1{font-size:clamp(1.9rem,4vw,4rem)}
 
+.mascot-stage{z-index:1}
 .santa-stage{
   position:absolute;
-  z-index:-1;
+  z-index:0;
   left:2%;
   bottom:8%;
   height:min(66svh,51vw);
@@ -346,7 +347,7 @@ body:not(:has(#intro:not([hidden]),#success:not([hidden]))) .top{padding-right:6
 }
 .hero.splash .santa-stage{
   left:auto;
-  right:4%;
+  right:1%;
   bottom:13%;
   height:min(78svh,56vw);
 }
